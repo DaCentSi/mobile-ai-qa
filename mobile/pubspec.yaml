@@ -1,0 +1,35 @@
+name: mobile_ai_qa
+description: "知识库问答（RAG）移动端：Flutter 客户端调用云端 FastAPI 服务。"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  # Compatible with Flutter 3.38 / Dart 3.10 on the developer's Mac.
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  dio: ^5.7.0
+  file_picker: ^8.1.7
+  shared_preferences: ">=2.3.0 <2.4.0"
+  flutter_markdown_plus: ^1.0.3
+
+# Pin platform implementations to versions that still support
+# Dart 3.10 / Flutter 3.38 (newer ones require Dart >= 3.11).
+dependency_overrides:
+  shared_preferences_android: ">=2.3.0 <2.4.0"
+  shared_preferences_foundation: ">=2.5.0 <2.6.0"
+  shared_preferences_web: ">=2.4.0 <2.4.3"
+  web: ">=1.1.0 <1.1.2"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
