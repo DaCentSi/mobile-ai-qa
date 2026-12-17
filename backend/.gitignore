@@ -1,0 +1,9 @@
+# 本地配置与密钥，绝不提交
+.env
+# Python 虚拟环境与缓存
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# lite 模式本地数据（SQLite 数据库 + 上传原件）
+data/
