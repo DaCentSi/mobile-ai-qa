@@ -28,30 +28,33 @@
 
 ## 模式一：lite 模式逐步跑（Mac）
 
-### 第 0 步：确认 Python 版本
+### 第 0 步：安装 uv（环境管理工具，只需一次）
+
+本项目用 **uv** 管理 Python 环境：它一个工具替代 pip + venv + pyenv，
+自动下载 Python、创建虚拟环境、锁定依赖版本。为什么选它、和别的区别，
+见仓库 `docs/PROJECT_STRUCTURE.md` 第五节。
 
 ```bash
-python3 --version
+brew install uv
+uv --version
 ```
 
-预期输出类似 `Python 3.12.x`。如果低于 3.10，先去 python.org 装新版，
-或用 Homebrew：`brew install python@3.12`。
+预期输出类似 `uv 0.14.x`。
 
-### 第 1 步：进入 backend 目录，创建虚拟环境并装依赖
+### 第 1 步：进入 backend 目录，一条命令装齐环境
 
 虚拟环境就是给这个项目单独隔一间"小房间"装依赖，不污染系统 Python。
+uv 会根据 `pyproject.toml` + `uv.lock` 自动完成：下载 Python 3.12、
+创建 `.venv/` 虚拟环境、安装全部依赖（版本与锁文件完全一致）。
 
 ```bash
 cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+uv sync
 ```
 
-预期：pip 滚动输出一堆 `Downloading ...`，最后出现
-`Successfully installed fastapi-... uvicorn-...` 一长串。
-激活虚拟环境后，终端提示符前面会出现 `(.venv)`。
-**以后每次新开终端跑后端，都要先 `cd backend && source .venv/bin/activate`。**
+预期：输出 `Resolved ... packages` 和安装列表，最后回到提示符。
+之后所有命令前面加 `uv run` 即可在虚拟环境里运行，
+**不用再手动 `source .venv/bin/activate` 激活**。
 
 ### 第 2 步：（可选）准备配置文件
 
@@ -66,7 +69,7 @@ cp .env.example .env
 ### 第 3 步：初始化演示数据
 
 ```bash
-python scripts/seed_demo.py
+uv run python scripts/seed_demo.py
 ```
 
 预期输出（id 那串每人不同）：
@@ -87,7 +90,7 @@ Database: sqlite, mock LLM: True, mock embedding: True
 ### 第 4 步：启动后端
 
 ```bash
-uvicorn app.main:app --reload --port 8000
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
 预期输出：
@@ -217,8 +220,8 @@ EMBEDDING_MODEL=text-embedding-v4
 ## 常见报错排查
 
 - **`command not found: uvicorn` / `No module named fastapi`**
-  没激活虚拟环境。执行 `cd backend && source .venv/bin/activate` 再试，
-  提示符前应有 `(.venv)`。
+  没在虚拟环境里运行。命令前面加 `uv run`（如 `uv run uvicorn ...`），
+  或先执行一次 `uv sync` 确认依赖装齐。
 - **`[Errno 48] Address already in use`（端口被占用）**
   8000 端口已有程序在跑（多半是之前没关的后端）。要么找到那个终端
   按 `Ctrl+C`，要么换端口：`uvicorn app.main:app --port 8001`
@@ -272,9 +275,8 @@ tests/              自动化测试（lite 模式，无需网络）
 ## 跑测试
 
 ```bash
-cd backend && source .venv/bin/activate
-pip install -r requirements-dev.txt
-python -m pytest -q
+cd backend
+uv run pytest -q
 ```
 
 预期最后一行 `9 passed`。测试用临时 SQLite + Mock 模型，
