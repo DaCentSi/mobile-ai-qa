@@ -38,7 +38,7 @@ Flutter App ──HTTPS/HTTP + SSE──> FastAPI ──> PostgreSQL+pgvector（
 
 ### 方式 A：轻量模式（推荐先试，5 分钟，不用 Docker）
 
-只需要 Python 3.11+ 和 Flutter。用 SQLite 代替 PostgreSQL、进程内任务代替
+只需要 uv 和 Flutter（Python 由 uv 自动下载，不用自己装）。用 SQLite 代替 PostgreSQL、进程内任务代替
 Celery、本地磁盘代替 MinIO、Mock 模型代替真实 AI——功能完整，适合学习和调试。
 
 ```bash
@@ -48,11 +48,10 @@ cd mobile-ai-qa
 
 # 2. 启动后端（终端 1）
 cd backend
-python3 -m venv .venv            # 创建虚拟环境（隔离依赖，类似 Node 的 node_modules）
-source .venv/bin/activate        # 激活；提示符前出现 (.venv) 即成功
-pip install -r requirements.txt  # 安装依赖，首次约 1-2 分钟
-python scripts/seed_demo.py      # 写入演示账号 + 示例知识库（幂等，可重复跑）
-uvicorn app.main:app --port 8000 # 启动服务
+brew install uv                  # 首次：安装 uv 环境管理工具（已装跳过）
+uv sync                          # 自动下载 Python、建虚拟环境 .venv、装齐依赖（一条命令）
+uv run python scripts/seed_demo.py   # 写入演示账号 + 示例知识库（幂等，可重复跑）
+uv run uvicorn app.main:app --port 8000  # 启动服务（入口说明见 docs/PROJECT_STRUCTURE.md）
 ```
 
 看到 `Uvicorn running on http://127.0.0.1:8000` 即成功。
@@ -149,6 +148,7 @@ mobile-ai-qa/
 │   └── tests/         # pytest 测试
 ├── docker-compose.yml # 完整模式一键部署
 └── docs/
+    ├── PROJECT_STRUCTURE.md # 项目结构、入口与执行流程、uv 环境说明
     ├── BEGINNER_GUIDE.md  # 小白导读：概念 ↔ 代码对照
     ├── DEPLOYMENT.md      # 上云部署完整流程
     └── API.md             # 接口契约
@@ -157,7 +157,7 @@ mobile-ai-qa/
 ## 测试
 
 ```bash
-cd backend && pip install -r requirements-dev.txt && python -m pytest -q   # 后端 9 例
+cd backend && uv run pytest -q   # 后端 9 例
 cd mobile && flutter test                                                  # 前端 16 例
 ```
 
