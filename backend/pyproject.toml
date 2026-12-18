@@ -1,0 +1,53 @@
+# =============================================================================
+# pyproject.toml —— Python 项目的"身份证 + 依赖清单"（现代标准格式）
+#
+# 它由 uv 读取（uv 是本项目推荐的环境管理工具）：
+#   uv sync        根据本文件 + uv.lock，自动下载 Python 并创建 .venv 虚拟环境、装好全部依赖
+#   uv run xxx     在虚拟环境里运行命令（不用手动 source .venv/bin/activate）
+#   uv add 包名     新增依赖（自动更新本文件和 uv.lock）
+#   uv lock        重新解析依赖版本，更新 uv.lock 锁文件
+#
+# 类比移动端：pyproject.toml ≈ pubspec.yaml / build.gradle，
+#             uv.lock       ≈ pubspec.lock（锁定每个依赖的精确版本，保证所有人装到一样的）
+#             .venv/        ≈ 项目专属的依赖目录（类似 node_modules），不要提交到 Git
+# =============================================================================
+
+[project]
+# 项目名（小写、连字符）
+name = "mobile-ai-qa-backend"
+# 项目版本号
+version = "1.0.0"
+# 一句话描述
+description = "移动端知识库问答后端：FastAPI + PostgreSQL/pgvector，手写 RAG 流水线"
+# 要求的 Python 版本：3.11 及以上、4.0 以下；uv 会自动下载满足条件的 Python
+requires-python = ">=3.11,<4.0"
+# 运行时依赖：程序运行必需的第三方库（版本范围写法：>=最低版,<下一大版本）
+dependencies = [
+    "fastapi>=0.115,<1.0",            # Web 框架：定义接口、参数校验、自动生成 /docs 文档页
+    "uvicorn[standard]>=0.32,<1.0",   # Web 服务器：真正监听端口、把请求交给 FastAPI
+    "python-multipart>=0.0.12",       # 解析文件上传表单（FastAPI 上传文件必需）
+    "httpx>=0.27,<1.0",               # HTTP 客户端：调用大模型/向量化云端接口
+    "pydantic>=2.9,<3.0",             # 数据校验：把请求 JSON 校验成 Python 对象
+    "pydantic-settings>=2.6,<3.0",    # 从 .env 文件读取配置
+    "SQLAlchemy>=2.0,<2.1",           # ORM：用 Python 类操作数据库表
+    "psycopg[binary]>=3.2,<4.0",      # PostgreSQL 数据库驱动
+    "pgvector>=0.3,<1.0",             # PostgreSQL 向量扩展的 Python 支持
+    "alembic>=1.13,<2.0",             # 数据库结构迁移（表结构变更时用）
+    "PyJWT>=2.9,<3.0",                # 登录令牌 JWT 的签发与校验
+    "celery[redis]>=5.4,<6.0",        # 异步任务队列（完整模式的文档入库）
+    "redis>=5.0,<6.0",                # Redis 客户端（Celery 的消息中间件）
+    "boto3>=1.35,<2.0",               # S3 对象存储客户端（完整模式存文档原件到 MinIO）
+    "PyMuPDF>=1.24,<2.0",             # 解析 PDF 提取文字（保留页码）
+    "python-docx>=1.1,<2.0",          # 解析 Word .docx 提取文字
+]
+
+# 开发依赖组：只在开发/测试时需要，正式部署不装（uv sync --no-dev 可跳过）
+[dependency-groups]
+dev = [
+    "pytest>=8.0",  # 自动化测试框架
+]
+
+# 告诉 uv：本项目不是要发布到 PyPI 的库，不要尝试打包安装项目本身，
+# 只管理依赖即可（我们的代码直接以 app/ 文件夹形式运行）
+[tool.uv]
+package = false
